@@ -10,8 +10,8 @@ import {
 
 import "./Chatbot.css";
 
-// WhatsApp number in international format
-const WHATSAPP_NUMBER = "2347046573961";
+// WhatsApp number in international format (0803 164 0132)
+const WHATSAPP_NUMBER = "2348031640132";
 
 const services = [
   "Website Development",
@@ -46,7 +46,7 @@ function Chatbot() {
   const [messages, setMessages] = useState([
     {
       sender: "bot",
-      text: "Hello! 👋 Welcome to Deliver Technologies. I'm Deliver Assistant. How can I help you today?",
+      text: "Hello! 👋 Welcome to Nave Technologies. I'm Nave Assistant. How can I help you today?",
     },
   ]);
 
@@ -100,7 +100,7 @@ function Chatbot() {
 
   const showMenu = () => {
     setStep("menu");
-    botReply("What would you like to know about Deliver?");
+    botReply("What would you like to know about Nave?");
   };
 
   const handleOption = (option) => {
@@ -108,7 +108,7 @@ function Chatbot() {
 
     if (option === "Our Services") {
       botReply(
-        "At Deliver Technologies, we provide professional digital solutions:\n\n" +
+        "At Nave Technologies, we provide professional digital solutions:\n\n" +
           services.map((service) => "• " + service).join("\n") +
           "\n\nWould you like to discuss a project?"
       );
@@ -130,9 +130,9 @@ function Chatbot() {
       setStep("projects");
     }
 
-    else if (option === "About Deliver") {
+    else if (option === "About Nave") {
       botReply(
-        "Deliver Technologies is a technology solutions company focused on helping businesses grow through digital innovation.\n\nWe build digital products, develop business websites, create mobile applications and provide technology solutions that solve real business problems."
+        "Nave Technologies is a technology solutions company focused on helping businesses grow through digital innovation.\n\nWe build digital products, develop business websites, create mobile applications and provide technology solutions that solve real business problems."
       );
 
       setStep("menu");
@@ -154,7 +154,7 @@ function Chatbot() {
 
     else if (option === "Talk on WhatsApp") {
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-        "Hello Deliver Technologies! I would like to make an enquiry."
+        "Hello Nave Technologies! I would like to make an enquiry."
       )}`;
 
       window.open(url, "_blank", "noopener,noreferrer");
@@ -218,7 +218,7 @@ function Chatbot() {
   };
 
   const sendEnquiryToWhatsApp = () => {
-    const message = `Hello Deliver Technologies!
+    const message = `Hello Nave Technologies!
 
 I would like to make an enquiry.
 
@@ -263,7 +263,7 @@ Project requirements: ${lead.project}`;
             className="chatbot-window"
             role="dialog"
             aria-modal="true"
-            aria-label="Deliver Assistant"
+            aria-label="Nave Assistant"
             onClick={(event) => event.stopPropagation()}
           >
             {/* Header */}
@@ -273,7 +273,7 @@ Project requirements: ${lead.project}`;
               </div>
 
               <div className="chatbot-header-info">
-                <h3>Deliver Assistant</h3>
+                <h3>Nave Assistant</h3>
 
                 <span>
                   <i></i>
@@ -352,7 +352,7 @@ Project requirements: ${lead.project}`;
                 [
                   "Our Services",
                   "Our Projects",
-                  "About Deliver",
+                  "About Nave",
                   "Make an Enquiry",
                   "Talk on WhatsApp",
                 ].map((option) => (
@@ -419,7 +419,7 @@ Project requirements: ${lead.project}`;
             {/* Footer */}
             <div className="chatbot-footer">
               Powered by{" "}
-              <strong>Deliver Technologies</strong>
+              <strong>Nave Technologies</strong>
             </div>
           </div>
         </div>

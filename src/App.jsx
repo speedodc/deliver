@@ -1,32 +1,30 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   Menu,
   X,
-  Code2,
   Smartphone,
-  Palette,
   Workflow,
-  ShieldCheck,
-  Cloud,
-  Lightbulb,
   Rocket,
-  Mail,
-  MapPin,
   Check,
   Database,
   Zap,
   Monitor,
-  Send,
-  Sparkles,
 } from "lucide-react";
 
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import logo from "./assets/Screenshot-_313_.svg";
 import "./App.css";
 import Chatbot from "./Chatbot";
+import VideoIntro from "./VideoIntro";
 
+// Contact details used by the "Start a project" buttons.
+const PHONE_DISPLAY = "0803 164 0132";
+const PHONE_LOCAL = "08031640132";          // for the Call button
+const PHONE_WHATSAPP = "2348031640132";     // international format, no + or 0
+const WHATSAPP_MESSAGE = "Hello Nave, I'd like to start a project.";
 
 const projects = [
   {
@@ -34,7 +32,7 @@ const projects = [
     title: "Critic Archive",
     category: "WEB PLATFORM",
     description:
-      "A digital archive bringing together artists, critics, publications, albums and music analysis in one organised platform.",
+      "A music archive that brings artists, critics, publications and albums together in one place, so good analysis is easy to find.",
     url: "https://criticsarchive.com",
     theme: "archive",
     icon: Database,
@@ -44,7 +42,7 @@ const projects = [
     title: "Korgix",
     category: "DIGITAL PRODUCT",
     description:
-      "A digital product focused on helping people organise their work and create a more structured, productive experience.",
+      "A tool that helps people organise their work and stay on top of what matters.",
     url: "https://korgix.xyz",
     theme: "korgix",
     icon: Zap,
@@ -54,114 +52,92 @@ const projects = [
     title: "ScholarPilot",
     category: "EDTECH / AI",
     description:
-      "An AI-powered scholarship guidance platform designed to help students discover opportunities and navigate their international education journey.",
+      "An AI-powered platform that helps students find scholarships and plan their study-abroad journey.",
     url: "https://scholarpilotwaitlist.vercel.app",
     theme: "scholar",
     icon: Rocket,
   },
 ];
 
-
 const services = [
   {
-    number: "01",
     icon: Monitor,
-    title: "Website Development",
+    title: "Web development",
     description:
-      "Modern, responsive websites that help businesses establish a strong digital presence and convert visitors into customers.",
-    tags: ["Business Websites", "Web Applications", "E-commerce"],
+      "Fast, secure websites that look good on every device and turn visitors into customers.",
   },
   {
-    number: "02",
     icon: Smartphone,
-    title: "Mobile Applications",
+    title: "Mobile applications",
     description:
-      "Practical mobile experiences designed around your users, business goals and everyday operations.",
-    tags: ["Android", "iOS", "Cross-platform"],
+      "Simple, reliable apps for iOS and Android that people actually want on their phones.",
   },
   {
-    number: "03",
-    icon: Palette,
-    title: "UI/UX Design",
+    icon: Rocket,
+    title: "Digital products",
     description:
-      "Thoughtful interfaces and user experiences that make digital products easier and more enjoyable to use.",
-    tags: ["Product Design", "Prototyping", "User Experience"],
+      "Got an idea for a product? We'll take it from first sketch to a working MVP.",
   },
   {
-    number: "04",
     icon: Workflow,
-    title: "Business Automation",
+    title: "Business technology",
     description:
-      "Digital systems that reduce repetitive work, improve workflows and make business operations more efficient.",
-    tags: ["Business Systems", "Automation", "Integrations"],
-  },
-  {
-    number: "05",
-    icon: ShieldCheck,
-    title: "Cybersecurity",
-    description:
-      "Security-focused solutions and guidance to help businesses better understand and protect their digital environments.",
-    tags: ["Security", "Digital Protection", "Assessment"],
-  },
-  {
-    number: "06",
-    icon: Cloud,
-    title: "Cloud Solutions",
-    description:
-      "Scalable cloud-based solutions that support modern business applications and digital infrastructure.",
-    tags: ["Cloud Infrastructure", "Deployment", "Integration"],
+      "Tools and systems that take repetitive work off your team's plate.",
   },
 ];
-
 
 const process = [
   {
     number: "01",
     title: "Discover",
     description:
-      "We understand your business, your challenges and what you want to achieve.",
+      "We learn about your business, the problems you're facing and what you want to achieve.",
   },
   {
     number: "02",
     title: "Strategise",
     description:
-      "We plan the right approach, structure and technology for your solution.",
+      "We plan the approach, the structure and the technology we'll use.",
   },
   {
     number: "03",
     title: "Develop",
     description:
-      "We bring the idea to life through thoughtful design and development.",
+      "We design and build it, and share our progress as we go.",
   },
   {
     number: "04",
     title: "Deliver",
     description:
-      "We refine, test and prepare your solution for the real world.",
+      "We test it, polish it and launch it, so it's ready for real users.",
   },
 ];
 
+const whyCards = [
+  { title: "Tailored solutions", text: "We build around your goals and your budget, not around a template." },
+  { title: "Modern technology", text: "We use tools that are proven and well supported, so your product stays fast and easy to maintain." },
+  { title: "Clear communication", text: "You'll always know where things stand, with regular updates and honest timelines." },
+  { title: "Responsive by default", text: "Everything we build works properly on phones, tablets and computers." },
+  { title: "Built with purpose", text: "We make sure we understand the problem first, then pick the technology that fits it." },
+];
 
-// Replace these details with the final team information.
-// Aminu's photo should be saved as public/aminu.jpg.
+// Add more people by copying an entry. Photos go in /public (e.g. public/faruk.jpg).
 const teamMembers = [
-  
   {
     name: "Faruk Yusuf",
-    role: "founder / developer",
+    role: "Founder / Developer",
     image: "/faruk.jpg",
-    initials: "02",
-    description: "Creating thoughtful solutions through technology.",
+    initials: "FY",
   },
   {
     name: "Aminu Abdulwaheed",
-    role: "co founder / lead developer",
+    role: "Co-founder / Lead Developer",
     image: "/aminu.jpg",
     initials: "AA",
-    description: "Building ideas into meaningful digital experiences.",
   },
-];
+  
 
+];
 
 function Reveal({ children, className = "", delay = 0 }) {
   const shouldReduceMotion = useReducedMotion();
@@ -183,7 +159,6 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
-
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -199,22 +174,13 @@ function Navbar() {
   return (
     <header className="navbar">
       <div className="nav-container">
-
-        <a
-          href="#home"
-          className="brand"
-          onClick={() => setMenuOpen(false)}
-        >
-          <img src={logo} alt="Deliver" className="brand-logo" />
+        <a href="#home" className="brand" onClick={() => setMenuOpen(false)}>
+          <img src={logo} alt="Nave" className="brand-logo" />
         </a>
 
         <nav className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
           {links.map(([label, link]) => (
-            <a
-              key={label}
-              href={link}
-              onClick={() => setMenuOpen(false)}
-            >
+            <a key={label} href={link} onClick={() => setMenuOpen(false)}>
               {label}
             </a>
           ))}
@@ -240,24 +206,19 @@ function Navbar() {
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
-
       </div>
     </header>
   );
 }
 
-
 function Hero() {
   return (
     <section className="hero" id="home">
-
       <div className="hero-grid-bg"></div>
       <div className="hero-glow"></div>
 
       <div className="container hero-container">
-
         <div className="hero-content">
-
           <motion.div
             className="hero-eyebrow"
             initial={{ opacity: 0, y: 15 }}
@@ -265,7 +226,7 @@ function Hero() {
             transition={{ duration: 0.6 }}
           >
             <span className="status-dot"></span>
-            TECHNOLOGY THAT MOVES BUSINESS FORWARD
+            WEBSITES, APPS AND DIGITAL PRODUCTS
           </motion.div>
 
           <motion.h1
@@ -273,8 +234,7 @@ function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
           >
-            We turn ideas into
-            <span className="hero-blue"> digital reality.</span>
+            We turn your ideas into <span className="hero-blue"> working products.</span>
           </motion.h1>
 
           <motion.p
@@ -282,9 +242,7 @@ function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.25 }}
           >
-            Deliver is a technology solutions company helping businesses
-            build, grow and operate better through websites, applications,
-            digital products and innovative technology.
+            Nave builds websites, apps and digital products for businesses that want to grow. Tell us what you need and we'll help you work out the best way to build it.
           </motion.p>
 
           <motion.div
@@ -313,311 +271,277 @@ function Hero() {
               <span>+</span>
             </div>
 
-            <p>Technology. Creativity. Possibility.</p>
+            <p>Proudly based in Nigeria.</p>
           </motion.div>
-
         </div>
 
-
         <motion.div
-          className="hero-visual"
-          initial={{ opacity: 0, scale: 0.9, x: 30 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.25 }}
+          className="hero-card-wrap"
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.25 }}
         >
+          <div className="hero-card">
+            <span className="hero-card-brand">Nave · Digital solutions</span>
 
-          <div className="visual-orbit orbit-one"></div>
-          <div className="visual-orbit orbit-two"></div>
+            <h3>
+              Ideas deserve <span>great execution.</span>
+            </h3>
 
-          <motion.div
-            className="visual-main-card"
-            animate={{ y: [0, -10, 0] }}
-            transition={{
-              duration: 6,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          >
-            <div className="visual-card-top">
-              <div className="visual-logo">
-                <img src={logo} alt="" />
+            <p>Building smarter digital experiences for modern businesses.</p>
+
+            <div className="hero-card-bar">
+              <span></span>
+            </div>
+
+            <div className="hero-card-points">
+              <div>
+                <strong>Development</strong>
+                <span>Ideas into products</span>
               </div>
 
               <div>
-                <strong>DELIVER</strong>
-                <span>Digital Solutions</span>
+                <strong>Innovation</strong>
+                <span>Built for tomorrow</span>
               </div>
 
-              <div className="visual-menu-dots">•••</div>
-            </div>
-
-            <div className="visual-card-content">
-              <span className="visual-small-label">THE DIGITAL EXPERIENCE</span>
-
-              <h3>
-                Ideas deserve
-                <br />
-                <span>great execution.</span>
-              </h3>
-
-              <p>
-                Building smarter digital experiences for modern businesses.
-              </p>
-
-              <div className="visual-progress">
-                <span></span>
-              </div>
-
-              <div className="visual-progress-label">
-                <span>Creativity</span>
-                <span>Technology</span>
+              <div>
+                <strong>Technology</strong>
+                <span>Designed to move forward</span>
               </div>
             </div>
-
-            <div className="visual-card-footer">
-              <span>DESIGNED TO MOVE FORWARD</span>
-              <ArrowUpRight size={18} />
-            </div>
-          </motion.div>
-
-
-          <motion.div
-            className="floating-card floating-one"
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: 4, repeat: Infinity }}
-          >
-            <div className="floating-icon blue-icon">
-              <Code2 />
-            </div>
-            <div>
-              <strong>Development</strong>
-              <span>Ideas into products</span>
-            </div>
-          </motion.div>
-
-
-          <motion.div
-            className="floating-card floating-two"
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 5, repeat: Infinity }}
-          >
-            <div className="floating-icon green-icon">
-              <Sparkles />
-            </div>
-            <div>
-              <strong>Innovation</strong>
-              <span>Built for tomorrow</span>
-            </div>
-          </motion.div>
-
+          </div>
         </motion.div>
-
       </div>
-
 
       <div className="hero-scroll">
         <span></span>
         SCROLL TO EXPLORE
       </div>
-
     </section>
   );
 }
 
-
 function About() {
   return (
     <section className="section about-section" id="about">
-      <div className="container about-grid">
+      <div className="container who-grid">
+        <Reveal className="who-title-wrap">
+          <h2 className="who-title">Who we are</h2>
+        </Reveal>
 
-        <Reveal className="about-left">
-          <span className="section-label">WHO WE ARE</span>
-
-          <h2>
-            Technology should make
-            <span className="blue-text"> things better.</span>
-          </h2>
-
+        <Reveal className="who-copy" delay={0.12}>
           <p>
-            At Deliver, we believe technology is most powerful when it
-            solves real problems. We work with businesses, entrepreneurs
-            and organisations to transform ideas into practical digital
-            solutions.
+            We're a small team of developers and designers who build digital products for real businesses.
           </p>
 
           <p>
-            From a business website to a complete digital platform, our
-            approach combines creativity, functionality and technology
-            to create solutions that make a difference.
+            We start by understanding the problem, then build the right solution, and we stay involved until it works the way it should.
           </p>
 
-          <a href="#services" className="text-link">
-            Discover what we do <ArrowRight size={18} />
-          </a>
-        </Reveal>
-
-
-        <Reveal className="about-visual" delay={0.15}>
-          <div className="about-art">
-
-            <div className="about-art-top">
-              <span>OUR APPROACH</span>
-              <span>001 / 004</span>
+          <div className="who-stats">
+            <div>
+              <strong>25+</strong>
+              <span>Projects delivered</span>
             </div>
 
-            <div className="about-art-center">
-              <div className="about-big-icon">
-                <Lightbulb size={75} strokeWidth={1.4} />
-              </div>
-
-              <h3>Think.</h3>
-              <h3 className="about-art-blue">Build.</h3>
-              <h3>Deliver.</h3>
+            <div>
+              <strong>4</strong>
+              <span>Years of experience</span>
             </div>
-
-            <div className="about-art-bottom">
-              <span>TURNING POSSIBILITIES INTO PROGRESS.</span>
-            </div>
-
-          </div>
-
-          <div className="about-floating-tag">
-            <Sparkles size={17} />
-            <span>Built around your vision</span>
           </div>
         </Reveal>
-
       </div>
     </section>
   );
 }
 
-
 function Services() {
   return (
-    <section className="section services-section" id="services">
+    <section className="section what-section" id="services">
       <div className="container">
-
-        <Reveal className="section-heading">
-          <span className="section-label">WHAT WE DO</span>
-
-          <h2>
-            Technology solutions
-            <span className="blue-text"> for real business needs.</span>
-          </h2>
-
-          <p>
-            We bring together design, development and technology to
-            help businesses solve problems and unlock new opportunities.
-          </p>
+        <Reveal className="what-head">
+          <h2 className="what-title">What we do</h2>
+          <p>Everything your business needs to get online and grow.</p>
         </Reveal>
 
-
-        <div className="services-grid">
+        <div className="what-grid">
           {services.map((service, index) => {
             const Icon = service.icon;
 
             return (
-              <Reveal key={service.number} delay={index * 0.08}>
-                <article className="service-card">
-
-                  <div className="service-top">
-                    <div className="service-icon">
-                      <Icon size={25} />
-                    </div>
-
-                    <span>{service.number}</span>
+              <Reveal key={service.title} delay={(index % 2) * 0.08}>
+                <article className="what-card">
+                  <div className="what-icon">
+                    <Icon size={18} />
                   </div>
 
                   <h3>{service.title}</h3>
 
                   <p>{service.description}</p>
-
-                  <div className="service-tags">
-                    {service.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-
-                  <div className="service-arrow">
-                    <ArrowUpRight size={20} />
-                  </div>
-
                 </article>
               </Reveal>
             );
           })}
         </div>
-
       </div>
     </section>
   );
 }
 
-
 function WhyDeliver() {
-  const benefits = [
-    "Solutions built around actual business needs",
-    "A balance of creativity and technical thinking",
-    "Responsive experiences across devices",
-    "Clear communication throughout the process",
-    "Technology selected for the problem being solved",
-  ];
+  const trackRef = useRef(null);
+  const pausedRef = useRef(false);
+  const dragRef = useRef({ down: false, x: 0, left: 0 });
+
+  const [active, setActive] = useState(0);
+  const [pages, setPages] = useState(whyCards.length);
+
+  // width of one card + the gap, i.e. one "slide"
+  const getStep = () => {
+    const track = trackRef.current;
+    const card = track && track.children[0];
+    if (!card) return 1;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    return card.offsetWidth + gap;
+  };
+
+  const goTo = (i) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollTo({ left: i * getStep(), behavior: "smooth" });
+  };
+
+  // how many positions the carousel can stop at (changes with screen size)
+  const measure = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const count = Math.round((track.scrollWidth - track.clientWidth) / getStep()) + 1;
+    setPages(Math.max(1, count));
+  }, []);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  // keep dots in sync with swipe, drag, arrows and auto-slide
+  const onScroll = () => {
+    const track = trackRef.current;
+    const index = Math.round(track.scrollLeft / getStep());
+    setActive(Math.min(pages - 1, Math.max(0, index)));
+  };
+
+  // AUTO SLIDE: every 3.5s, loops back to the start at the end
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+
+    const id = setInterval(() => {
+      if (pausedRef.current) return;
+      goTo(active + 1 >= pages ? 0 : active + 1);
+    }, 3500);
+
+    return () => clearInterval(id);
+  }, [active, pages]);
+
+  // MOUSE DRAG (touch screens already swipe natively)
+  const onPointerDown = (e) => {
+    if (e.pointerType === "touch") return;
+    const track = trackRef.current;
+    dragRef.current = { down: true, x: e.clientX, left: track.scrollLeft };
+    track.classList.add("dragging");
+  };
+
+  const onPointerMove = (e) => {
+    if (!dragRef.current.down) return;
+    trackRef.current.scrollLeft =
+      dragRef.current.left - (e.clientX - dragRef.current.x);
+  };
+
+  const endDrag = () => {
+    if (!dragRef.current.down) return;
+    dragRef.current.down = false;
+    const track = trackRef.current;
+    track.classList.remove("dragging");
+    goTo(Math.round(track.scrollLeft / getStep()));
+  };
 
   return (
     <section className="section why-section">
-      <div className="container why-grid">
-
-        <Reveal className="why-content">
-          <span className="section-label">WHY DELIVER</span>
-
-          <h2>
-            We don't just build
-            <span className="blue-text"> digital products.</span>
-            <br />
-            We build possibilities.
-          </h2>
-
+      <div className="container">
+        <Reveal className="why-head">
+          <h2>Why Nave?</h2>
           <p>
-            Every business is different. That's why we focus on
-            understanding the problem before choosing the technology.
-            Our goal is to deliver solutions that are useful, intuitive
-            and built with purpose.
+            Every business is different, so we don't use a one-size-fits-all approach. Here's what you can expect when you work with us.
           </p>
-
-          <a href="#contact" className="btn btn-primary">
-            Work With Us <ArrowRight size={18} />
-          </a>
         </Reveal>
 
+        <div
+          className="why-carousel"
+          onMouseEnter={() => (pausedRef.current = true)}
+          onMouseLeave={() => (pausedRef.current = false)}
+          onTouchStart={() => (pausedRef.current = true)}
+          onTouchEnd={() => setTimeout(() => (pausedRef.current = false), 4000)}
+        >
+          <div
+            className="why-track"
+            ref={trackRef}
+            onScroll={onScroll}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerLeave={endDrag}
+          >
+            {whyCards.map((card) => (
+              <article className="why-card" key={card.title}>
+                <div className="why-card-icon">
+                  <Check size={15} />
+                </div>
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+              </article>
+            ))}
+          </div>
 
-        <Reveal className="why-list" delay={0.15}>
-          {benefits.map((benefit, index) => (
-            <div className="why-item" key={benefit}>
-              <div className="why-check">
-                <Check size={18} />
-              </div>
-
-              <span>{benefit}</span>
-
-              <span className="why-number">
-                0{index + 1}
-              </span>
+          <div className="why-controls">
+            <div className="why-dots">
+              {Array.from({ length: pages }).map((_, i) => (
+                <button
+                  key={i}
+                  className={i === active ? "active" : ""}
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                />
+              ))}
             </div>
-          ))}
-        </Reveal>
 
+            <div className="why-arrows">
+              <button
+                onClick={() => goTo(Math.max(0, active - 1))}
+                aria-label="Previous"
+              >
+                <ArrowLeft size={15} />
+              </button>
+              <button
+                onClick={() => goTo(Math.min(pages - 1, active + 1))}
+                aria-label="Next"
+              >
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
-
 
 function Work() {
   return (
     <section className="section work-section" id="work">
       <div className="container">
-
         <Reveal className="work-heading">
           <div>
             <span className="section-label">SELECTED PROJECTS</span>
@@ -629,11 +553,9 @@ function Work() {
           </div>
 
           <p>
-            A look at digital platforms and products that demonstrate
-            different possibilities of technology.
+            A few of the products and platforms we've built.
           </p>
         </Reveal>
-
 
         <div className="work-grid">
           {projects.map((project, index) => {
@@ -642,11 +564,9 @@ function Work() {
             return (
               <Reveal key={project.number} delay={index * 0.12}>
                 <article className={`work-card ${project.theme}`}>
-
                   <div className="work-preview">
-
                     <div className="work-preview-top">
-                      <span>DELIVER / PROJECT</span>
+                      <span>NAVE / PROJECT</span>
                       <span>{project.number}</span>
                     </div>
 
@@ -664,9 +584,7 @@ function Work() {
                       <span>DIGITAL EXPERIENCES</span>
                       <ArrowUpRight size={20} />
                     </div>
-
                   </div>
-
 
                   <div className="work-info">
                     <span className="work-category">{project.category}</span>
@@ -684,45 +602,31 @@ function Work() {
                       Explore Project <ArrowUpRight size={17} />
                     </a>
                   </div>
-
                 </article>
               </Reveal>
             );
           })}
         </div>
-
       </div>
     </section>
   );
 }
 
-
 function Team() {
   return (
-    <section className="section team-section" id="team">
+    <section className="section crew-section" id="team">
       <div className="container">
-
-        <Reveal className="section-heading">
-          <span className="section-label">THE PEOPLE BEHIND DELIVER</span>
-
-          <h2>
-            Good ideas need
-            <span className="blue-text"> great people.</span>
-          </h2>
-
-          <p>
-            Meet the people contributing their ideas, creativity and
-            technical skills to building Deliver.
-          </p>
+        <Reveal className="crew-head">
+          <h2 className="crew-title">Our team</h2>
+          <p>Meet the people who'll be working on your project.</p>
         </Reveal>
 
-
-        <div className="team-grid">
+        <div className="crew-grid">
           {teamMembers.map((member, index) => (
-            <Reveal key={member.name} delay={index * 0.15}>
-              <article className="team-card">
-
-                <div className={`team-image team-image-${index + 1}`}>
+            <Reveal key={member.name} delay={index * 0.12}>
+              <article className="crew-card">
+                <div className={`crew-photo crew-g${(index % 3) + 1}`}>
+                  <span>{member.initials}</span>
 
                   {member.image ? (
                     <img
@@ -730,50 +634,26 @@ function Team() {
                       alt={member.name}
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
-                        e.currentTarget.nextSibling.style.display = "grid";
                       }}
                     />
                   ) : null}
-
-                  <div className="team-fallback">
-                    {member.initials}
-                  </div>
-
-                  <div className="team-image-label">
-                    DELIVER / TEAM
-                  </div>
-
                 </div>
 
-
-                <div className="team-info">
-                  <div>
-                    <span className="team-role">{member.role}</span>
-                    <h3>{member.name}</h3>
-                    <p>{member.description}</p>
-                  </div>
-
-                  <div className="team-card-arrow">
-                    <ArrowUpRight size={20} />
-                  </div>
-                </div>
-
+                <h3>{member.name}</h3>
+                <p>{member.role}</p>
               </article>
             </Reveal>
           ))}
         </div>
-
       </div>
     </section>
   );
 }
 
-
 function Process() {
   return (
     <section className="section process-section" id="process">
       <div className="container">
-
         <Reveal className="section-heading">
           <span className="section-label">HOW WE WORK</span>
 
@@ -783,249 +663,118 @@ function Process() {
           </h2>
 
           <p>
-            A straightforward process that keeps every project focused,
-            organised and moving forward.
+            Here's how we usually work, from the first chat to launch day.
           </p>
         </Reveal>
-
 
         <div className="process-grid">
           {process.map((step, index) => (
             <Reveal key={step.number} delay={index * 0.12}>
               <div className="process-card">
-
-                <div className="process-number">
-                  {step.number}
-                </div>
+                <div className="process-number">{step.number}</div>
 
                 <div className="process-line"></div>
 
                 <h3>{step.title}</h3>
 
                 <p>{step.description}</p>
-
               </div>
             </Reveal>
           ))}
         </div>
-
       </div>
     </section>
   );
 }
-
 
 function Contact() {
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+  const whatsappLink = `https://wa.me/${PHONE_WHATSAPP}?text=${encodeURIComponent(
+    WHATSAPP_MESSAGE
+  )}`;
 
   return (
-    <section className="section contact-section" id="contact">
-      <div className="container contact-grid">
+    <section className="cta-band" id="contact">
+      <div className="container">
+        <h2>Have an idea? Let's build it.</h2>
 
-        <Reveal className="contact-content">
-          <span className="section-label">LET'S BUILD SOMETHING</span>
+        <p>
+          Tell us a bit about what you're working on. We'll get back to you within one business day.
+        </p>
 
-          <h2>
-            Have an idea?
-            <span> Let's make it happen.</span>
-          </h2>
+        <div className="cta-actions">
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cta-button"
+          >
+            Start a project on WhatsApp
+          </a>
 
-          <p>
-            Tell us what you're working on. Whether you need a website,
-            application, business system or a fresh digital direction,
-            we'd love to hear about it.
-          </p>
-
-          <div className="contact-detail">
-            <div className="contact-detail-icon">
-              <Mail size={19} />
-            </div>
-
-            <div>
-              <span>GET IN TOUCH</span>
-              <strong>Start a conversation</strong>
-            </div>
-          </div>
-
-          <div className="contact-detail">
-            <div className="contact-detail-icon">
-              <MapPin size={19} />
-            </div>
-
-            <div>
-              <span>LOCATION</span>
-              <strong>Nigeria</strong>
-            </div>
-          </div>
-
-        </Reveal>
-
-
-        <Reveal className="contact-form-wrapper" delay={0.15}>
-          <form className="contact-form" onSubmit={handleSubmit}>
-
-            <div className="form-heading">
-              <span>PROJECT ENQUIRY</span>
-              <h3>Tell us about your project.</h3>
-            </div>
-
-
-            {submitted ? (
-              <div className="form-success">
-                <div className="success-icon">
-                  <Check size={30} />
-                </div>
-
-                <h3>Thank you!</h3>
-
-                <p>
-                  Your form has been completed. This demo form is not
-                  connected to email yet, so submissions are not
-                  automatically delivered to Deliver.
-                </p>
-
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setSubmitted(false)}
-                >
-                  Send Another Enquiry
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="form-row">
-                  <label>
-                    Your Name
-                    <input
-                      type="text"
-                      placeholder="Enter your name"
-                      required
-                    />
-                  </label>
-
-                  <label>
-                    Email Address
-                    <input
-                      type="email"
-                      placeholder="you@example.com"
-                      required
-                    />
-                  </label>
-                </div>
-
-
-                <label>
-                  What do you need?
-                  <select required defaultValue="">
-                    <option value="" disabled>
-                      Select a service
-                    </option>
-
-                    <option>Website Development</option>
-                    <option>Mobile Application</option>
-                    <option>UI/UX Design</option>
-                    <option>Business Automation</option>
-                    <option>Cybersecurity</option>
-                    <option>Cloud Solutions</option>
-                    <option>Something Else</option>
-                  </select>
-                </label>
-
-
-                <label>
-                  Tell us about your project
-                  <textarea
-                    rows="5"
-                    placeholder="Describe your idea or project..."
-                    required
-                  ></textarea>
-                </label>
-
-
-                <button type="submit" className="btn btn-primary form-submit">
-                  Submit Enquiry <Send size={17} />
-                </button>
-              </>
-            )}
-
-          </form>
-        </Reveal>
-
+          <a href={`tel:${PHONE_LOCAL}`} className="cta-button cta-outline">
+            Call {PHONE_DISPLAY}
+          </a>
+        </div>
       </div>
     </section>
   );
 }
-
 
 function Footer() {
   return (
-    <footer className="footer">
+    <footer className="site-footer">
       <div className="container">
-
-        <div className="footer-main">
-
-          <div className="footer-brand">
-            <a href="#home" className="brand footer-logo">
-              <img src={logo} alt="Deliver logo" />
-              <span>DELIVER<span className="brand-dot">.</span></span>
+        <div className="site-footer-grid">
+          <div className="site-footer-brand">
+            <a href="#home" className="site-wordmark">
+              Nave<span>.</span>
             </a>
 
             <p>
-              Digital solutions that move businesses forward.
-              We turn ideas into meaningful digital experiences.
+              We build websites, apps and digital products for businesses that want to grow.
             </p>
           </div>
 
-
-          <div className="footer-links">
+          <div className="site-footer-col">
             <h4>Explore</h4>
-            <a href="#about">About Us</a>
+            <a href="#about">About us</a>
             <a href="#services">Services</a>
-            <a href="#work">Our Work</a>
-            <a href="#team">Our Team</a>
+            <a href="#work">Our work</a>
+            <a href="#team">Our team</a>
           </div>
 
-
-          <div className="footer-links">
-            <h4>Get Started</h4>
-            <a href="#contact">Start a Project</a>
-            <a href="#process">Our Process</a>
-            <a href="#contact">Contact Us</a>
+          <div className="site-footer-col">
+            <h4>Get started</h4>
+            <a href="#contact">Start a project</a>
+            <a href="#process">Our process</a>
+            <a href="#contact">Contact us</a>
           </div>
 
-
-          <div className="footer-links">
-            <h4>Our Focus</h4>
-            <span>Web Development</span>
-            <span>Mobile Applications</span>
-            <span>Digital Products</span>
-            <span>Business Technology</span>
+          <div className="site-footer-col">
+            <h4>Our focus</h4>
+            <span>Web development</span>
+            <span>Mobile applications</span>
+            <span>Digital products</span>
+            <span>Business technology</span>
           </div>
-
         </div>
 
-
-        <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} Deliver Technologies. All rights reserved.</p>
-
-          <a href="#home">
-            Back to top <ArrowUpRight size={15} />
-          </a>
+        <div className="site-footer-bottom">
+          <p>© {new Date().getFullYear()} Nave Technologies. All rights reserved.</p>
+          <a href="#home">Back to top</a>
         </div>
-
       </div>
     </footer>
   );
 }
 
-
 export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, "");
+
+  if (path === "/nave-experience") {
+    return <VideoIntro />;
+  }
+
   return (
     <>
       <Navbar />
